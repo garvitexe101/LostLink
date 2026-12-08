@@ -22,13 +22,20 @@ const zones = [
   { name: 'Explotorium', lat: 30.5180, lng: 76.6599 },
 ];
 
+const isVercel = Boolean(env.VERCEL);
+const inferredPublicUrl = env.PUBLIC_URL
+  || (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : '')
+  || (env.VERCEL_URL ? `https://${env.VERCEL_URL}` : '')
+  || `http://localhost:${num(env.PORT, 3000)}`;
+
 module.exports = {
   port: num(env.PORT, 3000),
-  publicUrl: (env.PUBLIC_URL || `http://localhost:${num(env.PORT, 3000)}`).replace(/\/$/, ''),
+  isVercel,
+  publicUrl: inferredPublicUrl.replace(/\/$/, ''),
   mongodbUri: env.MONGODB_URI || 'mongodb://127.0.0.1:27017/lostlink',
   jwtSecret: env.JWT_SECRET || crypto.randomBytes(32).toString('hex'),
   jwtSecretIsRandom: !env.JWT_SECRET,
-  secureCookies: bool(env.COOKIE_SECURE, false),
+  secureCookies: bool(env.COOKIE_SECURE, isVercel),
   admin: {
     email: (env.ADMIN_EMAIL || 'admin@chitkara.edu.in').trim().toLowerCase(),
     password: env.ADMIN_PASSWORD || '',

@@ -31,6 +31,58 @@ app.use((req, res, next) => {
   next();
 });
 
+let initPromise = null;
+
+async function ensureReady() {
+  if (mongoose.connection.readyState === 1 && initPromise) {
+    return initPromise;
+  }
+  if (!initPromise) {
+    initPromise = (async () => {
+      await connectDB();
+      if (mongoose.connection.readyState === 1) {
+        await ensureAdmin();
+        await seedDemoData();
+      }
+    })().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+  }
+  return initPromise;
+}
+
+app.ensureReady = ensureReady;
+
+app.get('/api/health', async (req, res) => {
+  await ensureReady().catch(() => {});
+  res.json({
+    ok: true,
+    db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+  });
+});
+
+app.use('/api', async (req, res, next) => {
+  try {
+    await ensureReady();
+    if (
+      mongoose.connection.readyState !== 1 &&
+      req.path !== '/meta' &&
+      req.path !== '/auth/firebase-config' &&
+      req.path !== '/auth/me' &&
+      req.path !== '/health'
+    ) {
+      return res.status(503).json({
+        error: 'Database unavailable. Configure MONGODB_URI and Atlas Network Access.',
+        code: 'db_unavailable',
+      });
+    }
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
 app.use(express.json({ limit: '4mb' }));
 app.use(cookieParser());
 app.use('/api', loadUser);
@@ -64,11 +116,7 @@ app.use((err, req, res, next) => {
 });
 
 async function startServer() {
-  await connectDB();
-  if (mongoose.connection.readyState === 1) {
-    await ensureAdmin();
-    await seedDemoData();
-  }
+  await ensureReady();
 
   const server = app.listen(config.port, () => {
     console.log(`\n======================================================`);
@@ -88,8 +136,14 @@ async function startServer() {
   process.on('SIGTERM', shutdown);
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start server:', err);
-});
+const isDirectEntry =
+  require.main === module ||
+  (require.main && require.main.filename === path.join(__dirname, 'index.js'));
+
+if (!process.env.VERCEL && isDirectEntry) {
+  startServer().catch((err) => {
+    console.error('Failed to start server:', err);
+  });
+}
 
 module.exports = app;
