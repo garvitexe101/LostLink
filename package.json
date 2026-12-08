@@ -10,6 +10,8 @@
   "scripts": {
     "start": "node backend/server.js",
     "dev": "node --watch backend/server.js",
+    "build": "node client/build.js",
+    "dev:react": "node client/build.js --watch",
     "db:view": "node backend/scripts/viewDb.js",
     "db:shell": "node backend/scripts/shellDb.js"
   },
@@ -22,9 +24,12 @@
     "jsonwebtoken": "^9.0.2",
     "leaflet": "^1.9.4",
     "mongoose": "^9.11.4",
-    "nodemailer": "^10.2.1"
+    "nodemailer": "^10.2.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "esbuild-wasm": "^0.28.2",
     "mongodb-memory-server": "^11.3.0"
   }
 }
