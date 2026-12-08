@@ -11,5 +11,6 @@ router.post('/', requireAuth, itemController.createItem);
 router.get('/:id', itemController.getItemById);
 router.get('/:id/image', itemController.getItemImage);
 router.get('/:id/matches', requireAuth, itemController.getItemMatches);
+router.post('/:id/found', requireAuth, itemController.reportFoundForLost);
 
 module.exports = router;

@@ -2,7 +2,8 @@ const { Item, Claim, Match } = require('../models');
 const config = require('../config/config');
 const { HttpError, str } = require('../http');
 const { publicItem, getItem } = require('../itemModel');
-const { processNewItem } = require('../matching');
+const { scorePair, processNewItem } = require('../matching');
+const { notifyMatch } = require('../notify');
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const IMAGE_RE = /^data:(image\/(?:png|jpeg|gif|webp));base64,([A-Za-z0-9+/]+={0,2})$/;
@@ -163,6 +164,25 @@ exports.getItemById = async (req, res, next) => {
       const userId = req.user._id || req.user.id;
       const claim = await Claim.findOne({ itemId: row._id, userId }).sort({ createdAt: -1 });
       if (claim) item.myClaim = { status: claim.status };
+
+      if (row.type === 'lost') {
+        const linked = await Match.find({ lostId: row._id }).select('foundId score');
+        if (linked.length) {
+          const mineFound = await Item.findOne({
+            _id: { $in: linked.map((m) => m.foundId) },
+            userId,
+            status: { $ne: 'Returned' },
+          }).sort({ createdAt: -1 });
+          if (mineFound) {
+            const matchMeta = linked.find((m) => m.foundId.toString() === mineFound._id.toString());
+            item.myFoundReport = {
+              id: mineFound.id,
+              status: mineFound.status,
+              score: matchMeta ? matchMeta.score : 85,
+            };
+          }
+        }
+      }
     }
     res.json({ item });
   } catch (err) {
@@ -209,6 +229,114 @@ exports.getItemMatches = async (req, res, next) => {
       });
     }
     res.json({ matches: out });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.reportFoundForLost = async (req, res, next) => {
+  try {
+    const lostRow = await getItem(req.params.id);
+    if (!lostRow) throw new HttpError(404, 'Item not found.', 'not_found');
+    if (lostRow.type !== 'lost') {
+      throw new HttpError(400, 'Found sightings can only be submitted on lost reports.', 'validation');
+    }
+    if (lostRow.status === 'Returned') {
+      throw new HttpError(400, 'This item has already been returned.', 'validation');
+    }
+
+    const lostOwnerId = (lostRow.userId?._id || lostRow.userId || lostRow.user_id)?.toString();
+    const reqUserId = (req.user._id || req.user.id)?.toString();
+    if (lostOwnerId === reqUserId) {
+      throw new HttpError(400, 'You cannot report finding your own lost item.', 'validation');
+    }
+
+    const existingMatches = await Match.find({ lostId: lostRow._id }).select('foundId');
+    if (existingMatches.length) {
+      const alreadyFound = await Item.findOne({
+        _id: { $in: existingMatches.map((m) => m.foundId) },
+        userId: req.user._id,
+        status: { $ne: 'Returned' },
+      });
+      if (alreadyFound) {
+        throw new HttpError(409, 'You have already reported finding this item.', 'found_exists');
+      }
+    }
+
+    const body = req.body || {};
+    const zone = str(body.zone, 60);
+    const deposit = str(body.deposit, 40);
+    const colour = str(body.colour, 40) || lostRow.colour;
+    const date = str(body.date, 10) || new Date().toISOString().slice(0, 10);
+    const time = str(body.time, 12);
+    const note = str(body.note, 280);
+    const privateDetail = str(body.privateDetail, 100);
+    const image = typeof body.image === 'string' ? body.image : '';
+
+    const fail = (msg) => {
+      throw new HttpError(400, msg, 'validation');
+    };
+
+    if (!config.zones.some((z) => z.name === zone)) fail('Choose a valid campus location.');
+    if (!config.deposits.includes(deposit)) fail('Choose where the item is right now.');
+    if (!colour || colour.length < 2) fail('Colour is required.');
+    if (!DATE_RE.test(date) || Number.isNaN(Date.parse(date))) fail('Enter a valid date.');
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    if (date > tomorrow || date < '2000-01-01') fail('Enter a valid date.');
+    if (!note || note.length < 3) fail('Please share where you found it or a helpful note for the owner.');
+
+    let storedImage = null;
+    if (image) {
+      const m = IMAGE_RE.exec(image);
+      if (!m) fail('Photo must be a PNG, JPEG, GIF or WebP image.');
+      if (Buffer.byteLength(m[2], 'base64') > MAX_IMAGE_BYTES) fail('Photo must be 2 MB or smaller.');
+      storedImage = image;
+    }
+
+    const created = await Item.create({
+      userId: req.user._id,
+      type: 'found',
+      name: lostRow.name,
+      category: lostRow.category,
+      colour,
+      zone,
+      date,
+      time: time || null,
+      description: note,
+      privateDetail: privateDetail || null,
+      deposit,
+      image: storedImage,
+    });
+
+    const pair = scorePair(lostRow, created);
+    const directScore = Math.max(pair.score, 75);
+    const directReasons = pair.reasons.includes('Direct response to lost report')
+      ? pair.reasons
+      : ['Direct response to lost report', ...pair.reasons];
+
+    await processNewItem(created);
+
+    await Match.findOneAndUpdate(
+      { lostId: lostRow._id, foundId: created._id },
+      { score: directScore, reasons: directReasons },
+      { upsert: true, returnDocument: 'after' }
+    );
+
+    await Item.updateMany(
+      { _id: { $in: [lostRow._id, created._id] }, status: 'Open' },
+      { $set: { status: 'Possible match' } }
+    );
+
+    if (pair.score < config.match.strong) {
+      notifyMatch({ lost: lostRow, found: created, score: directScore, reasons: directReasons });
+    }
+
+    const fresh = await getItem(created._id);
+    res.status(201).json({
+      item: publicItem(fresh, req.user),
+      matchScore: directScore,
+      reasons: directReasons,
+    });
   } catch (err) {
     next(err);
   }
