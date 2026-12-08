@@ -16,6 +16,7 @@
 
   const myClaim = item.myClaim && item.myClaim.status;
   const canClaim = item.type === 'found' && item.status !== 'Returned' && !item.mine;
+  const canReportFound = item.type === 'lost' && item.status !== 'Returned' && !item.mine;
 
   let claimBox = '';
   if (canClaim) {
@@ -24,12 +25,20 @@
         ? '<p class="alert-row">Your claim has been submitted and is waiting for admin review.</p>'
         : `${myClaim === 'rejected' ? '<p class="alert-row">Your earlier claim was not approved. You can submit a new one with more accurate details.</p>' : ''}<form id="claimForm"><label>What colour is it?<input type="text" id="claimColour" maxlength="200" placeholder="Enter the colour" required></label><label>Where was it found?<input type="text" id="claimLocation" maxlength="200" placeholder="Enter the location" required></label><label>Name one private feature<input type="text" id="claimPrivate" maxlength="200" placeholder="Enter a private identifying feature" required></label><label>What public-description word matches?<input type="text" id="claimDescription" maxlength="200" placeholder="Enter a matching description word" required></label><button type="submit" class="btn btn-dark">Submit verification <b>→</b></button></form>`
     }</section>`;
+  } else if (canReportFound) {
+    claimBox = `<div id="reactLostResponse"></div>`;
   } else if (item.mine) {
     claimBox = `<section class="claim-box"><p class="eyebrow"><span></span> YOUR REPORT</p><h2>This is your report</h2><p>Private detail on file: <b>${esc(item.privateDetail || 'None')}</b></p><div id="ownerMatches"></div></section>`;
+  } else if (item.status === 'Returned') {
+    claimBox = `<section class="claim-box"><p class="eyebrow"><span></span> REUNITED &amp; RETURNED</p><h2>This item has been returned</h2><p class="alert-row">✓ Ownership was verified and this item has been returned to its owner.</p></section>`;
   }
 
   page.innerHTML = `<section class="item-detail"><div class="detail-art">${item.hasImage ? `<img src="/api/items/${item.id}/image" alt="${esc(item.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">` : icon(item.category)}</div><div class="detail-main"><p class="eyebrow"><span></span> ${esc(item.type.toUpperCase())} REPORT</p><h1>${esc(item.name)}</h1><p class="detail-description">${esc(item.description || 'No description provided.')}</p><div class="detail-grid"><div><small>CATEGORY</small><b>${esc(item.category)}</b></div><div><small>COLOUR</small><b>${esc(item.colour)}</b></div><div><small>STATUS</small><b>${esc(item.status)}</b></div><div><small>CAMPUS ZONE</small><b>${esc(item.zone)}</b></div><div><small>DATE</small><b>${esc(item.date)}</b></div><div><small>${item.type === 'found' ? 'CURRENTLY' : 'TYPE'}</small><b>${esc(item.type === 'found' && item.deposit ? item.deposit : item.type.toUpperCase())}</b></div></div></div></section>${claimBox}`;
 
+  if (canReportFound) {
+    window.__lostlinkLostItem = { item };
+    window.dispatchEvent(new CustomEvent('lostlink:lost-item-loaded', { detail: { item } }));
+  }
   if (item.mine) loadOwnerMatches();
 
   const form = $('#claimForm');

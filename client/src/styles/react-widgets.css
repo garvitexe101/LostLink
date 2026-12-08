@@ -787,7 +787,59 @@
   .ll-signal-bars {
     grid-template-columns: repeat(2, 1fr);
   }
-  .ll-compare-grid {
+  .ll-compare-grid,
+  .ll-lost-form-row {
     grid-template-columns: 1fr;
   }
+}
+
+/* 7. Lost Report "Did you find this item?" Box */
+.ll-lost-found-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+.ll-lost-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.ll-lost-found-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #17213a;
+}
+.ll-lost-found-form select,
+.ll-lost-found-form input,
+.ll-lost-found-form textarea {
+  font: 500 13px "DM Sans", sans-serif;
+  padding: 11px 12px;
+  border: 1px solid #dde3da;
+  border-radius: 7px;
+  background: #fafbf8;
+  color: #17213a;
+}
+.ll-lost-found-form textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+.ll-lost-found-form select:focus,
+.ll-lost-found-form input:focus,
+.ll-lost-found-form textarea:focus {
+  outline: none;
+  border-color: #fd805e;
+  background: #fff;
+}
+.ll-found-confirmed {
+  margin-top: 14px;
+  display: grid;
+  gap: 12px;
+}
+.ll-found-confirmed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
