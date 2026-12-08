@@ -44,9 +44,10 @@ async function ensureReady() {
         await ensureAdmin();
         await seedDemoData();
       }
-    })().catch((err) => {
-      initPromise = null;
-      throw err;
+    })().finally(() => {
+      if (mongoose.connection.readyState !== 1) {
+        initPromise = null;
+      }
     });
   }
   return initPromise;
