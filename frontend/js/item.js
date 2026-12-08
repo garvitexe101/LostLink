@@ -66,9 +66,14 @@
     const box = $('#ownerMatches');
     try {
       const { matches } = await api(`/items/${item.id}/matches`);
-      box.innerHTML = matches.length
-        ? '<h3>Possible matches</h3>' + matches.map(m => `<a class="alert-row" href="item.html?id=${m.item.id}" style="display:block;margin-top:8px"><b>${m.score}% match</b> · ${esc(m.item.name)} (${esc(m.item.zone)}) — ${esc(m.reasons.join(', '))}</a>`).join('')
-        : '<p>No matches yet. We will notify you if a similar report appears.</p>';
+      box.innerHTML = '<div id="reactItemMatches"></div>';
+      window.__lostlinkOwnerMatches = { item, matches };
+      window.dispatchEvent(new CustomEvent('lostlink:owner-matches', { detail: { item, matches } }));
+      if (!window.__lostlinkReactMounted) {
+        box.innerHTML = matches.length
+          ? '<h3>Possible matches</h3>' + matches.map(m => `<a class="alert-row" href="item.html?id=${m.item.id}" style="display:block;margin-top:8px"><b>${m.score}% match</b> · ${esc(m.item.name)} (${esc(m.item.zone)}) — ${esc(m.reasons.join(', '))}</a>`).join('')
+          : '<p>No matches yet. We will notify you if a similar report appears.</p>';
+      }
     } catch (e) {
       box.innerHTML = '';
     }

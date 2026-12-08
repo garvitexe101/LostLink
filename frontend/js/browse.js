@@ -1,5 +1,6 @@
 /* Browse search, filters, counts, and report-card rendering (data from /api/items). */
 (async function () {
+  if (document.getElementById('reactBrowseRoot')) return;
   if (!$('#itemGrid')) return;
 
   let items = [], cat = 'all', type = 'all';
