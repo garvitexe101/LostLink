@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/shared.css">
 <link rel="stylesheet" href="/css/lost.css">
+<link rel="stylesheet" href="/react/lostlink-react.css">
 </head>
 <body data-page="report" data-type="lost">
 <header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">L</span><span>Lost<span>Link</span></span></a><nav><a href="index.html">Home</a><a href="map.html">Campus map</a><a href="found.html">Report found item</a></nav><button class="profile-btn" id="authButton"><span class="profile-dot">&#8599;</span><span>Sign in</span></button></header><main class="form-page"><a class="back-link" href="index.html">&larr; Back to home</a><div class="report-layout">
@@ -23,7 +24,9 @@
 </div>
 <div class="aside-step">
 <b>3</b><span><strong>Verify ownership</strong><small>Private details protect claims</small></span>
-</div></aside><section class="report-form-wrap"><div class="form-title">
+</div>
+<div id="reactMatchHint"></div>
+</aside><section class="report-form-wrap"><div class="form-title">
 <span class="form-symbol">&#9001;</span><div>
 <h2>What did you lose?</h2>
 <p>Fields marked with * are required.</p>
@@ -56,6 +59,6 @@
 </form></section>
 </div></main><footer><span>&copy; 2026 LostLink &middot; Chitkara University</span><span>Private information stays private</span></footer><div id="appModal"></div>
 <div id="toast"></div>
-<script src="/js/shared.js"></script><script src="/js/report.js"></script>
+<script src="/js/config.js"></script><script src="/js/shared.js"></script><script src="/js/report.js"></script><script type="module" src="/react/lostlink-react.js"></script>
 </body>
 </html>
