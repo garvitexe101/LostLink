@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/shared.css">
 <link rel="stylesheet" href="/css/index.css">
+<link rel="stylesheet" href="/react/lostlink-react.css">
 </head>
 <body data-page="home">
 <header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">L</span><span>Lost<span>Link</span></span></a><nav><a class="current" href="index.html">Home</a><a href="browse.html">Browse</a><a href="map.html">Campus map</a><a href="how-it-works.html">How it works</a></nav><a class="profile-btn profile-nav" href="profile.html" aria-label="Open profile"><span class="profile-dot" id="profileInitial">&#9673;</span><span id="profileLabel">Profile</span></a></header>
@@ -52,14 +53,14 @@
 </div>
 </div>
 </div></section>
-<section class="trust-strip"><div>
-<b>1,284</b><span>items reported</span>
+<section class="trust-strip" id="reactTrustStrip"><div>
+<b>—</b><span>active reports</span>
 </div>
 <div>
-<b>746</b><span>items returned</span>
+<b>—</b><span>items returned</span>
 </div>
 <div>
-<b>24h</b><span>average response</span>
+<b>—</b><span>possible matches</span>
 </div>
 <p>Built around privacy,<br>verification &amp; trust.</p></section>
 <section class="home-browse-callout"><div>
@@ -97,6 +98,6 @@
 </div>
 </div></section></main><footer><span>&copy; 2026 LostLink &middot; Chitkara University</span><a href="how-it-works.html#contact">Contact &amp; support</a></footer><div id="appModal"></div>
 <div id="toast" role="status"></div>
-<script src="/js/shared.js"></script><script src="/js/index.js"></script>
+<script src="/js/config.js"></script><script src="/js/shared.js"></script><script src="/js/index.js"></script><script type="module" src="/react/lostlink-react.js"></script>
 </body>
 </html>
