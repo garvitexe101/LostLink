@@ -32,12 +32,14 @@ app.use((req, res, next) => {
 });
 
 let initPromise = null;
+let initInFlight = false;
 
 async function ensureReady() {
-  if (mongoose.connection.readyState === 1 && initPromise) {
-    return initPromise;
+  if (mongoose.connection.readyState === 1 && !initInFlight) {
+    return;
   }
-  if (!initPromise) {
+  if (!initInFlight) {
+    initInFlight = true;
     initPromise = (async () => {
       await connectDB();
       if (mongoose.connection.readyState === 1) {
@@ -45,9 +47,7 @@ async function ensureReady() {
         await seedDemoData();
       }
     })().finally(() => {
-      if (mongoose.connection.readyState !== 1) {
-        initPromise = null;
-      }
+      initInFlight = false;
     });
   }
   return initPromise;

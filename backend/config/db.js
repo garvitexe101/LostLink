@@ -33,9 +33,7 @@ async function connectDB() {
   try {
     await connectPromise;
   } finally {
-    if (mongoose.connection.readyState !== 1) {
-      connectPromise = null;
-    }
+    connectPromise = null;
   }
 }
 
