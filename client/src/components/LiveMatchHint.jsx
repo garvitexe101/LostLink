@@ -63,7 +63,7 @@ export default function LiveMatchHint({ reportType = 'lost' }) {
         const total = Math.min(100, b.category + b.zone + b.colour + b.date + b.text);
         return { cand, total, breakdown: b };
       })
-      .filter((x) => x.total >= 25)
+      .filter((x) => x.total >= 15)
       .sort((a, b) => b.total - a.total)
       .slice(0, 3);
   }, [candidates, draft]);
