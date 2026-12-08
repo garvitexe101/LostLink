@@ -5,6 +5,7 @@ const { requireAuth } = require('../middleware');
 const router = express.Router();
 
 router.get('/meta', miscController.getMeta);
+router.get('/stats', miscController.getStats);
 router.get('/map', miscController.getMapData);
 router.get('/notifications', requireAuth, miscController.getNotifications);
 router.post('/notifications/read-all', requireAuth, miscController.readAllNotifications);

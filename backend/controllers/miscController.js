@@ -12,6 +12,27 @@ exports.getMeta = (req, res) => {
   });
 };
 
+exports.getStats = async (req, res, next) => {
+  try {
+    const [totalReports, activeReports, returnedItems, possibleMatches] = await Promise.all([
+      Item.countDocuments(),
+      Item.countDocuments({ status: { $ne: 'Returned' } }),
+      Item.countDocuments({ status: 'Returned' }),
+      Item.countDocuments({ status: 'Possible match' }),
+    ]);
+
+    res.json({
+      totalReports,
+      activeReports,
+      returnedItems,
+      possibleMatches,
+      zonesCount: config.zones.length,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 exports.getMapData = async (req, res, next) => {
   try {
     const rows = await Item.find({ status: { $ne: 'Returned' } })
