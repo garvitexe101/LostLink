@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+data/
+backend/data/
+postman/
+.postman/
+docs/
+LostLink_API_Collection.json
+*.db
+*.sqlite
+*.sqlite3
