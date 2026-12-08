@@ -1,6 +1,7 @@
 /* Admin dashboard. Every action is re-checked by the server; this page only renders the results. */
 async function renderAdmin() {
   if (document.body.dataset.page !== 'admin') return;
+  if (document.body.dataset.reactAdmin === 'true') return;
   await ready;
 
   const gateLogin = () => openAdminLogin();
