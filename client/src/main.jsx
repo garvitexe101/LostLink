@@ -9,6 +9,7 @@ import AdminWorkbench from './components/AdminWorkbench';
 import MatchScoreVisualizer from './components/MatchScoreVisualizer';
 import LiveMatchHint from './components/LiveMatchHint';
 import PhotoDropzone from './components/PhotoDropzone';
+import LostResponseBox from './components/LostResponseBox';
 
 function mountNotificationBell() {
   const topbar = document.querySelector('header.topbar');
@@ -122,6 +123,22 @@ function mountMatchVisualizers() {
     renderProfileMatches(window.__lostlinkProfileData);
   }
   window.addEventListener('lostlink:profile-loaded', (e) => renderProfileMatches(e.detail));
+
+  let lostResponseRoot = null;
+  function renderLostResponse(detail) {
+    const target = document.getElementById('reactLostResponse');
+    if (!target || !detail || !detail.item) return;
+    if (!lostResponseRoot) {
+      target.innerHTML = '';
+      lostResponseRoot = createRoot(target);
+    }
+    lostResponseRoot.render(<LostResponseBox item={detail.item} />);
+  }
+
+  if (window.__lostlinkLostItem) {
+    renderLostResponse(window.__lostlinkLostItem);
+  }
+  window.addEventListener('lostlink:lost-item-loaded', (e) => renderLostResponse(e.detail));
 }
 
 function initReactIslands() {
