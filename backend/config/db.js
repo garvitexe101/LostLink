@@ -21,8 +21,24 @@ const toIso = (d) => {
 };
 
 let memoryServer = null;
+let connectPromise = null;
 
 async function connectDB() {
+  if (mongoose.connection.readyState === 1) return;
+  if (connectPromise) return connectPromise;
+
+  connectPromise = _connectDBInternal();
+  try {
+    await connectPromise;
+  } finally {
+    if (mongoose.connection.readyState !== 1) {
+      connectPromise = null;
+    }
+  }
+}
+
+async function _connectDBInternal() {
+  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
   const isRemote = config.mongodbUri.includes('+srv') ||
     (process.env.MONGODB_URI &&
      !process.env.MONGODB_URI.includes('127.0.0.1') &&
@@ -39,15 +55,24 @@ async function connectDB() {
     if (isRemote) {
       console.warn('⚠️ Could not connect to remote MongoDB Atlas cluster:', err.message);
       console.warn('💡 Tip: Make sure your current IP address is whitelisted in MongoDB Atlas Network Access (or add 0.0.0.0/0).');
+      if (isServerless) {
+        console.error('Running in serverless mode: skipping embedded MongoDB fallback.');
+        return;
+      }
       console.warn('Falling back to local embedded MongoDB engine so LostLink remains fully operational...');
     } else {
+      if (isServerless) {
+        console.error('MONGODB_URI is required in serverless deployment (Vercel). Skipping embedded MongoDB fallback.');
+        return;
+      }
       console.log('Local MongoDB daemon not detected. Initializing embedded local MongoDB...');
     }
   }
 
-  // Fallback to local MongoDB engine (persisted to disk) for zero-install reliability
+  // Fallback to local MongoDB engine (persisted to disk) for zero-install reliability in local dev
   try {
-    const { MongoMemoryServer } = require('mongodb-memory-server');
+    const reqName = 'mongodb-memory-server';
+    const { MongoMemoryServer } = require(reqName);
     const localDir = path.resolve(__dirname, '../data/local-mongo');
     if (!fs.existsSync(localDir)) {
       fs.mkdirSync(localDir, { recursive: true });

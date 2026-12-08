@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { User } = require('./db');
+const { mongoose, User } = require('./db');
 const config = require('./config');
 const { HttpError } = require('./http');
 
@@ -26,6 +26,7 @@ function clearToken(res) {
  */
 async function loadUser(req, res, next) {
   req.user = null;
+  if (mongoose.connection.readyState !== 1) return next();
   let token = req.cookies && req.cookies[COOKIE];
   const authHeader = req.headers.authorization;
   if (!token && authHeader && authHeader.startsWith('Bearer ')) {
