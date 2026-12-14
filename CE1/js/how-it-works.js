@@ -1,0 +1,5 @@
+
+const contactLink = document.querySelector('a[href="#contact"]');
+if (contactLink) contactLink.addEventListener('click', () => document.querySelector('#contact')?.focus( {
+  preventScroll:true
+}));
