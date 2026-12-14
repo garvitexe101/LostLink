@@ -10,15 +10,18 @@ const num = (v, fallback) => (Number.isFinite(Number(v)) && v !== undefined && v
 // Approximate zone-level coordinates for Chitkara University, Rajpura.
 // Markers are intentionally zone-level (not exact spots). Adjust freely.
 const zones = [
-  { name: 'Square One', lat: 30.5163, lng: 76.6602 },
-  { name: 'Tesla Block', lat: 30.5171, lng: 76.6589 },
+  { name: 'Edison Block', lat: 30.5163, lng: 76.6602 },
+  { name: 'Picasso Block', lat: 30.5171, lng: 76.6589 },
+  { name: 'Tesla Block', lat: 30.5156, lng: 76.6564 },
   { name: 'Turing Block', lat: 30.5176, lng: 76.6610 },
-  { name: 'Hostel Area', lat: 30.5149, lng: 76.6624 },
-  { name: 'Martin Luther', lat: 30.5158, lng: 76.6585 },
+  { name: 'Girls Hostel Area', lat: 30.5149, lng: 76.6624 },
+  { name: 'Boys Hostel Area', lat: 30.5129, lng: 76.6608 },
+  { name: 'Sportorium', lat: 30.5158, lng: 76.6585 },
+  { name: 'Martin Luther', lat: 30.5139, lng: 76.6591 },
   { name: 'Rockfellar', lat: 30.5167, lng: 76.6617 },
-  { name: 'Alpha Zone', lat: 30.5154, lng: 76.6598 },
+  { name: 'Square One', lat: 30.5154, lng: 76.6598 },
+  { name: 'Alpha Zone', lat: 30.5170, lng: 76.6599 },
   { name: 'Omega Zone', lat: 30.5146, lng: 76.6607 },
-  { name: 'Sportorium', lat: 30.5139, lng: 76.6591 },
   { name: 'Explotorium', lat: 30.5180, lng: 76.6599 },
 ];
 
