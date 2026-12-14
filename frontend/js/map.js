@@ -222,15 +222,18 @@
 
   // Zone building icons
   const zoneIcons = {
-    'Square One': '☕',
+    'Edison Block': '💡',
+    'Picasso Block': '🎨',
     'Tesla Block': '⚡',
     'Turing Block': '💻',
-    'Hostel Area': '🏠',
+    'Girls Hostel Area': '🏠',
+    'Boys Hostel Area': '🏘️',
+    'Sportorium': '🏟️',
     'Martin Luther': '📚',
     'Rockfellar': '🔬',
+    'Square One': '☕',
     'Alpha Zone': '🎓',
     'Omega Zone': '🌿',
-    'Sportorium': '🏟️',
     'Explotorium': '🚀'
   };
 
